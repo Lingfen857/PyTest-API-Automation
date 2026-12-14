@@ -1,87 +1,169 @@
-# API 接口自动化测试框架
+# PyTest-API-Automation
 
-[![Python](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/)
-[![pytest](https://img.shields.io/badge/pytest-8.3-red.svg)](https://docs.pytest.org/)
-[![Allure](https://img.shields.io/badge/report-allure2-brightgreen.svg)](https://allurereport.org/)
-[![CI](https://github.com/wtxnb/api-test-framework/actions/workflows/api-tests.yml/badge.svg)](https://github.com/wtxnb/api-test-framework/actions/workflows/api-tests.yml)
+**基于 Python + Pytest + Requests 的接口自动化测试框架**
 
-基于 **pytest + requests + Allure** 的轻量级接口自动化测试框架，支持多环境配置、数据驱动、统一断言封装，并通过 **GitHub Actions** 实现提交即自动跑测 + 自动生成 Allure 报告。
+## 项目介绍
 
-> 演示环境使用公开 API [JSONPlaceholder](https://jsonplaceholder.typicode.com)，克隆后替换 `config/environments/*.yaml` 中的 `base_url` 即可对接你自己的服务。
+本项目是一个基于 Python 的接口自动化测试框架，采用模块化分层设计，对接口请求、测试数据、断言逻辑和测试报告进行统一管理。
+
+目前使用公开 API 服务 JSONPlaceholder 作为演示测试环境，实现用户和帖子模块的接口自动化测试，支持数据驱动、多环境配置、异常处理、日志记录及 Allure 测试报告生成。
 
 ## 技术栈
 
-| 维度 | 选型 |
-| --- | --- |
-| 测试框架 | pytest 8 |
-| 请求库 | requests |
-| 报告 | allure-pytest 2 |
-| 数据格式 | YAML / JSON |
-| 持续集成 | GitHub Actions |
-| 配置管理 | 环境变量 + YAML 多环境 |
+| 技术 | 用途 |
+|---|---|
+| Python 3.11 | 项目开发语言 |
+| Requests | HTTP 请求封装 |
+| Pytest | 测试用例组织与执行 |
+| PyYAML | YAML 配置及测试数据管理 |
+| Allure | 自动化测试报告 |
+| Logging | 日志记录 |
+| Git | 版本管理 |
+| GitHub Actions | 持续集成配置 |
 
-## 目录结构
+## 项目结构
 
-```
-api-test-framework/
-├── config/                 # 配置层
-│   ├── settings.py         # 读取环境变量选择环境
-│   └── environments/       # dev / prod 多环境配置
-├── common/                 # 公共能力
-│   ├── logger.py           # 统一日志
-│   ├── request_helper.py   # 请求封装 + Allure 附件
-│   ├── assertions.py       # 断言封装（step 级）
-│   └── data_loader.py      # 测试数据加载
+```text
+PyTest-API-Automation/
+├── .github/
+│   └── workflows/
+│       └── api-tests.yml       # GitHub Actions 配置
+├── common/
+│   ├── assertions.py           # 统一断言封装
+│   ├── data_loader.py          # 测试数据加载
+│   ├── logger.py               # 日志封装
+│   └── request_helper.py       # HTTP 请求封装
+├── config/
+│   ├── environments/
+│   │   ├── dev.yaml            # 开发环境配置
+│   │   └── prod.yaml           # 生产环境配置模板
+│   └── settings.py             # 配置加载
 ├── core/
-│   └── base_api.py         # API 资源基类（CRUD 语义化）
-├── testcases/              # 测试用例
-├── test_data/              # 测试数据（YAML/JSON）
+│   └── base_api.py             # API 基础封装
+├── testcases/
+│   ├── test_assertions.py      # 断言模块测试
+│   ├── test_post_api.py        # 帖子接口测试
+│   ├── test_request_exception.py # 请求异常测试
+│   └── test_user_api.py        # 用户接口测试
+├── test_data/
+│   ├── posts.json
+│   └── users.yaml
 ├── utils/
-│   └── report_helper.py    # 本地生成 Allure 报告
-├── reports/                # 测试产物（报告）
-├── .github/workflows/      # CI 配置
-├── conftest.py             # 全局夹具
-├── pytest.ini
-└── requirements.txt
+│   └── report_helper.py        # Allure 报告生成
+├── reports/
+├── conftest.py                 # 全局 Fixture
+├── pytest.ini                  # Pytest 配置
+├── requirements.txt
+├── run_tests.bat
+└── run_tests.sh
 ```
+
+## 核心功能
+
+### 1. 请求封装
+
+基于 Requests 封装通用请求类，支持 GET、POST、PUT、PATCH、DELETE 等 HTTP 请求方式，统一管理请求地址、请求头和超时时间，并对请求异常进行处理。
+
+### 2. 多环境配置
+
+使用 YAML 管理不同环境的接口地址、超时时间和请求头，通过环境变量 `TEST_ENV` 切换测试环境，实现配置与测试代码分离。
+
+### 3. 测试用例管理
+
+基于 Pytest 组织测试用例，使用 Fixture 管理请求客户端和 API 对象，通过参数化及 YAML 测试数据实现数据驱动测试。
+
+### 4. 统一断言与异常处理
+
+封装状态码、JSON 字段、响应体及响应时间等断言方法，并结合 Allure Step 记录断言过程，提高测试失败时的定位效率。
+
+### 5. 日志与测试报告
+
+使用 Logging 记录请求信息及异常信息，结合 Allure 自动收集测试执行结果、请求响应附件和测试步骤，支持生成 HTML 测试报告。
+
+### 6. 持续集成配置
+
+配置 GitHub Actions 工作流，在代码 Push 或 Pull Request 时自动安装依赖并执行 Pytest 测试，同时上传测试结果及 Allure 报告产物。
 
 ## 快速开始
 
+### 1. 克隆项目
+
 ```bash
-# 1. 安装依赖
-pip install -r requirements.txt
-
-# 2. 运行测试（默认 dev 环境）
-pytest
-
-# 3. 指定环境运行
-TEST_ENV=prod pytest
-
-# 4. 只跑冒烟用例
-pytest -m smoke
-
-# 5. 本地生成 Allure 报告（需先安装 allure 命令行）
-python utils/report_helper.py
-# 浏览器打开 reports/allure-report/index.html
+git clone https://github.com/你的GitHub用户名/PyTest-API-Automation.git
+cd PyTest-API-Automation
 ```
 
-## 设计亮点（简历可写）
+### 2. 创建虚拟环境
 
-- **分层架构**：配置 / 公共 / 核心 / 用例分层，结构清晰、易维护。
-- **多环境隔离**：通过 `TEST_ENV` 一键切换 dev / prod，配置与代码解耦。
-- **数据驱动**：用例参数从 YAML/JSON 加载，`@pytest.mark.parametrize` 复用。
-- **断言即文档**：所有断言包裹在 Allure step 中，失败定位快。
-- **请求全留痕**：请求/响应自动作为 Allure 附件，排查问题零成本。
-- **CI 全自动**：push / PR 自动跑测并产出 Allure 报告，质量门禁可感知。
-- **语义化 API 对象**：`BaseAPI` 把 CRUD 封装成 `list/get_by_id/create/update`，用例更贴近业务。
+```bash
+python -m venv .venv
+```
 
-## 如何扩展到自己的项目
+Windows PowerShell：
 
-1. 在 `config/environments/dev.yaml` 把 `base_url` 改成被测服务地址。
-2. 在 `testcases/` 下新建 `test_xxx.py`，用 `conftest` 提供的 `*_api` 夹具。
-3. 测试数据放到 `test_data/`，用 `common.data_loader` 加载。
-4. 提交代码，GitHub Actions 自动跑测并生成报告。
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+### 3. 安装依赖
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. 执行测试
+
+默认使用 dev 环境：
+
+```bash
+python -m pytest
+```
+
+Windows PowerShell 指定环境：
+
+```powershell
+$env:TEST_ENV="dev"
+python -m pytest
+```
+
+### 5. 生成 Allure 测试报告
+
+首先确保已经安装 Allure Commandline。
+
+执行：
+
+```bash
+allure generate reports/allure-results -o reports/allure-report --clean
+```
+
+打开报告：
+
+```bash
+allure open reports/allure-report
+```
+
+## 测试覆盖情况
+
+当前已实现的测试场景包括：
+
+- 用户列表查询及响应字段校验
+- 用户详情查询及字段校验
+- 用户接口参数化测试
+- 不存在用户的边界测试
+- 帖子创建、查询及更新测试
+- 不存在帖子的边界测试
+- HTTP 请求超时异常测试
+- 断言工具异常及边界测试
+
+**当前本地测试结果：18 passed。**
+
+## 后续优化方向
+
+- 增加 Token 自动获取及鉴权管理
+- 接入 MySQL，实现接口响应与数据库数据联合校验
+- 扩展业务场景及测试用例覆盖
+- 完善 GitHub Actions 持续集成流程
 
 ---
 
-作者：wtxnb · 用于软件测试 / 测试开发方向求职作品集
+**项目方向：软件测试 / 测试开发**
